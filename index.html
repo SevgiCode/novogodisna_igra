@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="mk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Новогодишна елка — HTML игра со тагови</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: radial-gradient(
+          circle at 50% 0%,
+          #1e3a8a,
+          #0f172a 55%,
+          #020617
+        );
+        color: #e2e8f0;
+        overflow-x: hidden;
+      }
+      .snow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background-image:
+          radial-gradient(2px 2px at 20% 10%, #fff, transparent),
+          radial-gradient(2px 2px at 70% 20%, #fff, transparent),
+          radial-gradient(1.5px 1.5px at 40% 40%, #fff, transparent),
+          radial-gradient(2px 2px at 85% 60%, #fff, transparent),
+          radial-gradient(1.5px 1.5px at 10% 70%, #fff, transparent),
+          radial-gradient(2px 2px at 60% 85%, #fff, transparent),
+          radial-gradient(1.5px 1.5px at 30% 90%, #fff, transparent);
+        opacity: 0.55;
+        animation: snowMove 12s linear infinite;
+      }
+      @keyframes snowMove {
+        from {
+          transform: translateY(-20px);
+        }
+        to {
+          transform: translateY(30px);
+        }
+      }
+      header {
+        text-align: center;
+        padding: 26px 16px 12px;
+        position: relative;
+        z-index: 1;
+      }
+      header h1 {
+        font-size: clamp(1.7rem, 5vw, 2.7rem);
+        color: #fde68a;
+        text-shadow: 0 0 20px rgba(250, 204, 21, 0.4);
+      }
+      header p {
+        color: #cbd5e1;
+        margin-top: 8px;
+      }
+      .layout {
+        max-width: 1100px;
+        margin: 16px auto 40px;
+        padding: 0 16px;
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 22px;
+        align-items: start;
+        position: relative;
+        z-index: 1;
+      }
+      .panel {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+        backdrop-filter: blur(8px);
+      }
+      .tree-panel h2,
+      .quiz-panel h2 {
+        color: #fde68a;
+        margin-bottom: 14px;
+        text-align: center;
+      }
+      .tree-wrap {
+        display: flex;
+        justify-content: center;
+        min-height: 420px;
+      }
+      .tree {
+        position: relative;
+        width: 300px;
+        height: 420px;
+      }
+      .trunk {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36px;
+        height: 52px;
+        background: #78350f;
+        border-radius: 6px;
+      }
+      .layer {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 110px solid transparent;
+        border-right: 110px solid transparent;
+        border-bottom: 150px solid #15803d;
+        filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.25));
+      }
+      .layer.l1 {
+        bottom: 44px;
+        border-left-width: 125px;
+        border-right-width: 125px;
+        border-bottom-width: 165px;
+      }
+      .layer.l2 {
+        bottom: 130px;
+        border-left-width: 95px;
+        border-right-width: 95px;
+        border-bottom-width: 145px;
+      }
+      .layer.l3 {
+        bottom: 220px;
+        border-left-width: 68px;
+        border-right-width: 68px;
+        border-bottom-width: 125px;
+      }
+      .top-star {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 42px;
+        color: #facc15;
+        text-shadow: 0 0 18px #facc15;
+        animation: twinkle 1.6s infinite alternate;
+      }
+      @keyframes twinkle {
+        from {
+          transform: translateX(-50%) scale(0.9);
+          opacity: 0.7;
+        }
+        to {
+          transform: translateX(-50%) scale(1.1);
+          opacity: 1;
+        }
+      }
+      .ornament {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        opacity: 0;
+        transform: scale(0);
+        transition:
+          opacity 0.35s,
+          transform 0.35s;
+        z-index: 4;
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+        cursor: default;
+      }
+      .ornament.show {
+        opacity: 1;
+        transform: scale(1);
+        animation: ornamentPop 0.5s;
+      }
+      @keyframes ornamentPop {
+        0% {
+          transform: scale(0) rotate(-30deg);
+        }
+        70% {
+          transform: scale(1.25) rotate(8deg);
+        }
+        100% {
+          transform: scale(1) rotate(0);
+        }
+      }
+      .ornament:nth-child(1) {
+        background: #ef4444;
+      }
+      .ornament:nth-child(2) {
+        background: #3b82f6;
+      }
+      .ornament:nth-child(3) {
+        background: #f59e0b;
+      }
+      .ornament:nth-child(4) {
+        background: #a855f7;
+      }
+      .ornament:nth-child(5) {
+        background: #ec4899;
+      }
+      .ornament:nth-child(6) {
+        background: #14b8a6;
+      }
+      .ornament:nth-child(7) {
+        background: #f97316;
+      }
+      .ornament:nth-child(8) {
+        background: #eab308;
+      }
+      .tree-status {
+        text-align: center;
+        margin-top: 8px;
+        color: #cbd5e1;
+        font-size: 0.95rem;
+      }
+      .hud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .chip {
+        background: #1e293b;
+        border: 1px solid #334155;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: bold;
+      }
+      .progress {
+        height: 12px;
+        background: #334155;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #22c55e, #facc15);
+        transition: width 0.35s;
+      }
+      .question {
+        font-size: 1.2rem;
+        font-weight: bold;
+        line-height: 1.5;
+        margin-bottom: 14px;
+      }
+      .code-preview {
+        background: #020617;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 14px 16px;
+        min-height: 76px;
+        margin-bottom: 16px;
+        font-family: ui-monospace, Consolas, monospace;
+        color: #93c5fd;
+        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+      .options {
+        display: grid;
+        gap: 10px;
+      }
+      .option {
+        border: 2px solid #334155;
+        background: #f8fafc;
+        color: #1e293b;
+        border-radius: 14px;
+        padding: 13px 15px;
+        text-align: left;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: bold;
+        transition:
+          transform 0.15s,
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .option:hover {
+        transform: translateX(4px);
+        border-color: #facc15;
+      }
+      .option.correct {
+        background: #dcfce7;
+        color: #15803d;
+        border-color: #22c55e;
+      }
+      .option.wrong {
+        background: #fee2e2;
+        color: #b91c1c;
+        border-color: #ef4444;
+      }
+      .option:disabled {
+        cursor: default;
+        opacity: 0.8;
+      }
+      .feedback {
+        min-height: 28px;
+        margin-top: 14px;
+        font-weight: bold;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      button.action {
+        border: 0;
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .hint {
+        background: #f59e0b;
+        color: #1e293b;
+      }
+      .restart {
+        background: #4f46e5;
+        color: white;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.86);
+        display: none;
+        place-items: center;
+        padding: 20px;
+        z-index: 20;
+      }
+      .overlay.show {
+        display: grid;
+      }
+      .win-card {
+        background: linear-gradient(160deg, #fefce8, #ecfccb);
+        color: #1e293b;
+        border-radius: 26px;
+        padding: 32px;
+        max-width: 480px;
+        text-align: center;
+        box-shadow: 0 0 60px rgba(250, 204, 21, 0.35);
+        animation: winIn 0.6s;
+      }
+      @keyframes winIn {
+        from {
+          opacity: 0;
+          transform: scale(0.85) translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      .win-card h2 {
+        font-size: 2rem;
+        color: #b45309;
+        margin-bottom: 8px;
+      }
+      .win-card .big {
+        font-size: 3.4rem;
+        margin: 10px 0;
+      }
+      .win-card p {
+        line-height: 1.6;
+        margin-bottom: 18px;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .tree-panel {
+          order: 2;
+        }
+        .quiz-panel {
+          order: 1;
+        }
+        .tree-wrap {
+          min-height: 380px;
+        }
+        .tree {
+          transform: scale(0.88);
+          transform-origin: top center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="snow"></div>
+    <header>
+      <h1>🎄 Новогодишна елка</h1>
+      <p>
+        Избери го точниот таг, додај уште еден украс на елката. Собери 8 украси!
+      </p>
+    </header>
+
+    <main class="layout">
+      <section class="panel tree-panel">
+        <h2>Твојата елка</h2>
+        <div class="tree-wrap">
+          <div class="tree">
+            <div class="top-star">★</div>
+            <div class="layer l3"></div>
+            <div class="layer l2"></div>
+            <div class="layer l1"></div>
+            <div class="trunk"></div>
+            <div id="ornaments"></div>
+          </div>
+        </div>
+        <p class="tree-status" id="treeStatus">
+          Сè уште нема украси. Дај го првиот точен одговор!
+        </p>
+      </section>
+
+      <section class="panel quiz-panel">
+        <div class="hud">
+          <span class="chip">⭐ Поени: <span id="score">0</span></span>
+          <span class="chip">🔥 Серија: <span id="streak">0</span></span>
+          <span class="chip"
+            >🎁 Украси: <span id="ornamentCount">0</span>/8</span
+          >
+        </div>
+        <div class="progress">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <h2 id="questionTitle">Знаење за тагови</h2>
+        <p class="question" id="questionText"></p>
+        <div class="code-preview" id="codePreview"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+
+        <div class="actions">
+          <button class="action hint" id="hintBtn">💡 Помош</button>
+          <button class="action restart" id="restartBtn">🔄 Нова игра</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="overlay" id="overlay">
+      <div class="win-card">
+        <h2>Среќна Нова Година! 🎉</h2>
+        <div class="big">🎄✨🎁</div>
+        <p id="winText"></p>
+        <button class="action restart" id="playAgain">Нова елка 🌟</button>
+      </div>
+    </div>
+
+    <script>
+      const allQuestions = [
+        {
+          text: "Кој таг го создава најголемиот наслов на страницата?",
+          code: "<h1>Среќна Нова Година!</h1>",
+          options: ["<h1>", "<h6>", "<p>", "<strong>"],
+          correct: "<h1>",
+          hint: "Колку е помал бројот на насловот, толку е поголем текстот.",
+        },
+        {
+          text: "Кој таг се користи за текстот да биде многу важен и задебелен?",
+          code: "<p>Новата година е <strong>многу посебна</strong>.</p>",
+          options: ["<strong>", "<em>", "<i>", "<br>"],
+          correct: "<strong>",
+          hint: "Помисли на тагот што значи „силно“.",
+        },
+        {
+          text: "Кој таг се користи за нагласен и закосен текст?",
+          code: "<p>Оваа година нека биде <em>прекрасна</em>.</p>",
+          options: ["<em>", "<b>", "<h3>", "<li>"],
+          correct: "<em>",
+          hint: "Краткиот таг за нагласување.",
+        },
+        {
+          text: "Кој таг се користи за премин во нов ред?",
+          code: "<p>Среќна<br>Нова Година</p>",
+          options: ["<br>", "<p>", "<hr>", "<img>"],
+          correct: "<br>",
+          hint: "Значи прекин на редот.",
+        },
+        {
+          text: "Кој таг се користи за додавање слика на страницата?",
+          code: "<img> 🎄",
+          options: ["<img>", "<a>", "<ul>", "<h1>"],
+          correct: "<img>",
+          hint: "Кратенката за слика на англиски.",
+        },
+        {
+          text: "Со кој таг се прави кликлик линк?",
+          code: "<a href='#'>Отвори новогодишна честитка</a>",
+          options: ["<a>", "<img>", "<li>", "<p>"],
+          correct: "<a>",
+          hint: "Тагот за линк има само една буква.",
+        },
+        {
+          text: "Со кој таг започнува листа со точки?",
+          code: "<ul><li>Топка снег</li><li>Подарок</li></ul>",
+          options: ["<ul>", "<ol>", "<li>", "<p>"],
+          correct: "<ul>",
+          hint: "Значи неподредена листа.",
+        },
+        {
+          text: "Со кој таг започнува нумерирана листа?",
+          code: "<ol><li>Прва желба</li><li>Втора желба</li></ol>",
+          options: ["<ol>", "<ul>", "<br>", "<h2>"],
+          correct: "<ol>",
+          hint: "Значи подредена листа.",
+        },
+        {
+          text: "Кој таг се користи за параграф?",
+          code: "<p>Среќна Нова Година!</p>",
+          options: ["<p>", "<div>", "<li>", "<a>"],
+          correct: "<p>",
+          hint: "Кратенката за параграф.",
+        },
+        {
+          text: "Кој е најмалиот таг за наслов?",
+          code: "<h6>Мала забелешка</h6>",
+          options: ["<h6>", "<h1>", "<h3>", "<b>"],
+          correct: "<h6>",
+          hint: "Колку е поголем бројот на насловот, толку е помал текстот.",
+        },
+        {
+          text: "Кој таг го создава секој елемент во листата?",
+          code: "<ul><li>Топка снег</li><li>Подарок</li></ul>",
+          options: ["<li>", "<ul>", "<ol>", "<p>"],
+          correct: "<li>",
+          hint: "Значи ставка во листа.",
+        },
+        {
+          text: "Кој таг се користи за задебелен текст?",
+          code: "<p><b>Нова Година</b> пристигна.</p>",
+          options: ["<b>", "<i>", "<em>", "<br>"],
+          correct: "<b>",
+          hint: "Кратенката од англискиот збор bold.",
+        },
+      ];
+
+      const spots = [
+        { left: "20%", top: "56%" },
+        { left: "72%", top: "58%" },
+        { left: "40%", top: "44%" },
+        { left: "60%", top: "38%" },
+        { left: "28%", top: "32%" },
+        { left: "67%", top: "24%" },
+        { left: "44%", top: "16%" },
+        { left: "52%", top: "66%" },
+      ];
+
+      let score = 0,
+        streak = 0,
+        ornamentTotal = 0,
+        current = null,
+        locked = false,
+        usedHint = false;
+      let pool = [];
+
+      const scoreEl = document.getElementById("score");
+      const streakEl = document.getElementById("streak");
+      const ornamentCountEl = document.getElementById("ornamentCount");
+      const progressFill = document.getElementById("progressFill");
+      const questionText = document.getElementById("questionText");
+      const codePreview = document.getElementById("codePreview");
+      const optionsEl = document.getElementById("options");
+      const feedback = document.getElementById("feedback");
+      const treeStatus = document.getElementById("treeStatus");
+      const overlay = document.getElementById("overlay");
+      const winText = document.getElementById("winText");
+      const ornamentsEl = document.getElementById("ornaments");
+
+      function shuffle(arr) {
+        return [...arr].sort(() => Math.random() - 0.5);
+      }
+
+      function buildTree() {
+        ornamentsEl.innerHTML = "";
+        spots.forEach((spot, i) => {
+          const o = document.createElement("div");
+          o.className = "ornament";
+          o.dataset.index = i;
+          o.style.left = spot.left;
+          o.style.top = spot.top;
+          o.textContent = ["●", "◆", "★", "●", "◆", "★", "●", "◆"][i];
+          ornamentsEl.appendChild(o);
+        });
+      }
+
+      function startGame() {
+        score = 0;
+        streak = 0;
+        ornamentTotal = 0;
+        locked = false;
+        pool = shuffle(allQuestions).slice(0, 8);
+        scoreEl.textContent = "0";
+        streakEl.textContent = "0";
+        ornamentCountEl.textContent = "0";
+        progressFill.style.width = "0%";
+        treeStatus.textContent =
+          "Сè уште нема украси. Дај го првиот точен одговор!";
+        overlay.classList.remove("show");
+        buildTree();
+        nextQuestion();
+      }
+
+      function nextQuestion() {
+        if (ornamentTotal >= 8) {
+          winGame();
+          return;
+        }
+        current = pool.pop();
+        locked = false;
+        usedHint = false;
+        feedback.textContent = "";
+        questionText.textContent = current.text;
+        codePreview.textContent = current.code;
+        optionsEl.innerHTML = "";
+        shuffle(current.options).forEach((option) => {
+          const btn = document.createElement("button");
+          btn.className = "option";
+          btn.textContent = option;
+          btn.addEventListener("click", () => answer(option, btn));
+          optionsEl.appendChild(btn);
+        });
+      }
+
+      function answer(choice, btn) {
+        if (locked) return;
+        if (choice === current.correct) {
+          locked = true;
+          btn.classList.add("correct");
+          score += usedHint ? 5 : 10;
+          streak++;
+          scoreEl.textContent = score;
+          streakEl.textContent = streak;
+          ornamentTotal++;
+          ornamentCountEl.textContent = ornamentTotal;
+          progressFill.style.width = (ornamentTotal / 8) * 100 + "%";
+          const ornament = ornamentsEl.querySelector(
+            `.ornament[data-index="${ornamentTotal - 1}"]`,
+          );
+          if (ornament) ornament.classList.add("show");
+          const messages = [
+            "Одлично! Додаден е уште еден украс. 🎁",
+            "Точно! Елката ти станува поубава. ✨",
+            "Супер! Светилките се палат. 🌟",
+            "Погодок! 🎯",
+          ];
+          feedback.textContent =
+            messages[Math.floor(Math.random() * messages.length)];
+          feedback.style.color = "#4ade80";
+          treeStatus.textContent = `${ornamentTotal}/8 украси собрани.`;
+          setTimeout(nextQuestion, 950);
+        } else {
+          btn.classList.add("wrong");
+          streak = 0;
+          streakEl.textContent = "0";
+          feedback.textContent =
+            "Не е точно. Пробај со помош или избери друг одговор!";
+          feedback.style.color = "#f87171";
+          setTimeout(() => btn.classList.remove("wrong"), 500);
+        }
+      }
+
+      function winGame() {
+        winText.textContent = `Ја украси елката со сите 8 украси и собра ${score} поени. Покажа колку добро ги знаеш таговите!`;
+        overlay.classList.add("show");
+      }
+
+      document.getElementById("hintBtn").addEventListener("click", () => {
+        if (locked || !current) return;
+        usedHint = true;
+        feedback.textContent = "💡 " + current.hint;
+        feedback.style.color = "#fbbf24";
+        const wrongButtons = [...optionsEl.querySelectorAll(".option")].filter(
+          (b) => b.textContent !== current.correct && !b.disabled,
+        );
+        if (wrongButtons.length) {
+          const remove =
+            wrongButtons[Math.floor(Math.random() * wrongButtons.length)];
+          remove.disabled = true;
+          remove.style.opacity = "0.35";
+        }
+      });
+
+      document
+        .getElementById("restartBtn")
+        .addEventListener("click", startGame);
+      document.getElementById("playAgain").addEventListener("click", startGame);
+      startGame();
+    </script>
+  </body>
+</html>
